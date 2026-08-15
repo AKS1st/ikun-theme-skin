@@ -18,11 +18,23 @@
 
 ## 📦 安装
 
-插件以 **DSH 动态 Cordis 插件**形式安装（进程内运行，无磁盘文件，重启后需重新安装）。
+### 方式一：`dsh plugin add`（标准安装，推荐）
+
+仓库已按 DSH 插件规范声明 `dsh.bundle`（`package.json` + `cordis.patch.yml`），可通过插件市场或命令安装：
+
+```bash
+dsh plugin add ikun-theme-skin
+```
+
+（或从 [dsh-market](https://github.com/dsh-market/dsh-market) 的主题 Tab 一键安装——本插件属于主题/皮肤分类。）
+
+### 方式二：动态插件（进程内运行，无需构建）
 
 1. 在会话中让模型执行 `cordis_define`，`code.client` 粘贴 [`src/client.js`](./src/client.js) 的**函数体**（`return { apply(ctx) {...} }` 整段）
 2. `cordis_run` 激活，在界面中允许运行
 3. 完成！界面自动应用浅色主题并开始壁纸轮播
+
+> 动态方式无需构建与 npm 发布，适合快速体验；标准方式适合长期使用。两种方式功能一致。
 
 详细步骤见 [`docs/INSTALL.md`](./docs/INSTALL.md)。
 
@@ -40,6 +52,19 @@ const AUTO_OPEN_DELAY = 900        // 激活后自动弹出音乐盒延迟（毫
 ```
 
 壁纸清单 `WALLPAPERS` 数组可直接增删替换；主题配色在三段 `tokens`（`DAY` / `NIGHT` / `GOLD`）中修改。
+
+## 📂 仓库结构
+
+```
+ikun-theme-skin/
+├── package.json          # dsh.bundle 清单 + exports（./client 指向浏览器半）
+├── cordis.patch.yml      # cordis 组合补丁（插入插件加载条目）
+├── lib/
+│   ├── index.js          # host 半（无操作加载条目）
+│   └── client.js         # 浏览器半（模块加载器 CJS 包，全部功能所在）
+├── src/client.js         # 动态插件版源码（可直接粘贴 cordis_define）
+└── docs/INSTALL.md       # 安装指南
+```
 
 ## 🧱 实现要点
 
