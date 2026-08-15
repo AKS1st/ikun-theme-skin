@@ -1,15 +1,35 @@
 # 安装指南（INSTALL.md）
 
-本插件是 DeepSeek Harness 的**动态 Cordis 插件（Client 端）**。动态插件只存在于进程内存，不写磁盘——因此安装 = 把源码粘贴给 `cordis_define`，激活 = `cordis_run`。
+本插件有两种安装方式：**标准安装**（`dsh plugin` 写入 web profile，长期生效，推荐）与**动态插件**（进程内运行，快速体验）。
 
-## 前置条件
+## 方式一：标准安装（推荐）
 
-- 运行中的 DeepSeek Harness（Web GUI 已打开）
-- 当前会话具备 Cordis 动态插件能力（`cordis_define` / `cordis_run` 工具）
+纯 JS、零构建、即装即用。通过 `dsh plugin`（pnpm 转发）安装到 profile，并自动登记为 bundle 层（`package.json` 声明了 `dsh.bundle.patch`）：
 
-## 安装步骤
+```bash
+dsh plugin --profile web add github:AKS1st/ikun-theme-skin
+dsh web   # 重启 web 服务使 profile 生效
+```
 
-### 方式 A：直接复制源码（推荐）
+本地安装（clone 后直接指向仓库目录）：
+
+```bash
+git clone https://github.com/AKS1st/ikun-theme-skin.git
+dsh plugin --profile web add /path/to/ikun-theme-skin
+dsh web
+```
+
+卸载：
+
+```bash
+dsh plugin --profile web remove ikun-theme-skin
+```
+
+> 若 pnpm 提示需要执行构建脚本（`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` / `ERR_PNPM_IGNORED_BUILDS`），按提示把包加入 profile 的 `pnpm-workspace.yaml` 的 `allowBuilds` 后重试即可（本插件无构建脚本，通常不需要）。
+
+## 方式二：动态插件（进程内运行，无需安装）
+
+动态插件只存在于进程内存，不写磁盘——重启后需重新运行（已授权的 Package 无需重复授权）。
 
 1. 复制 [`src/client.js`](../src/client.js) 中的**函数体**（从 `return {` 到末尾的 `}` 整段，不含文件头注释）
 2. 在会话中执行：
@@ -25,10 +45,6 @@
 3. 执行 `cordis_run`（首次运行 Client 插件需要你在界面中允许授权）
 4. 完成后界面自动应用浅色主题、开始壁纸轮播、右下角出现小坤坤
 
-### 方式 B：让模型读取文件后安装
-
-如果会话环境能访问本仓库文件，直接把 `src/client.js` 的文件路径告诉模型，让它读取后填入 `cordis_define` 的 `code.client`。
-
 ## 使用
 
 | 操作 | 效果 |
@@ -41,10 +57,11 @@
 
 ## 常见问题
 
+- **标准安装后没有效果**：需要 `dsh web` 重启使 profile 生效；确认 `dsh plugin --profile web add ...` 成功且重启无 `Failed to load plugins` 报错。
 - **发送没声音**：浏览器自动播放策略要求页面至少有一次用户交互；先点击一下页面任意位置即可。若仍无声，按 F12 查看 Console 中 `ikun:` 开头的日志。
 - **壁纸没显示**：壁纸仅在 ikun 主题激活时显示（切回系统主题会自动撤下）；图片加载失败会落到渐变底色，属正常降级。
-- **卸载**：`cordis_stop` 停用（保留定义可再启动）或 `cordis_undefine` 彻底删除；外观行、壁纸、主题全部自动还原。
-- **重启后插件消失**：动态插件不持久化，属正常行为；重新 `cordis_run` 即可（已授权的 Package 无需重复授权）。
+- **标准安装如何卸载**：`dsh plugin --profile web remove ikun-theme-skin`，然后 `dsh web` 重启；外观行、壁纸、主题全部自动还原。
+- **动态方式重启后插件消失**：动态插件不持久化，属正常行为；重新 `cordis_run` 即可。
 
 ## 素材替换
 

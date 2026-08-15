@@ -18,23 +18,38 @@
 
 ## 📦 安装
 
-### 方式一：`dsh plugin add`（标准安装，推荐）
+### 方式一：远程仓库安装（标准，推荐）
 
-仓库已按 DSH 插件规范声明 `dsh.bundle`（`package.json` + `cordis.patch.yml`），可通过插件市场或命令安装：
+纯 JS、零构建、即装即用，通过 `dsh plugin` 安装到 web profile 并自动登记为 bundle 层：
 
 ```bash
-dsh plugin add ikun-theme-skin
+dsh plugin --profile web add github:AKS1st/ikun-theme-skin
+dsh web   # 重启 web 服务使 profile 生效
 ```
 
-（或从 [dsh-market](https://github.com/dsh-market/dsh-market) 的主题 Tab 一键安装——本插件属于主题/皮肤分类。）
+本地安装（clone 后直接指向仓库目录）：
 
-### 方式二：动态插件（进程内运行，无需构建）
+```bash
+git clone https://github.com/AKS1st/ikun-theme-skin.git
+dsh plugin --profile web add /path/to/ikun-theme-skin
+dsh web
+```
+
+卸载：
+
+```bash
+dsh plugin --profile web remove ikun-theme-skin
+```
+
+> 若 pnpm 提示需要执行构建脚本（`ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` / `ERR_PNPM_IGNORED_BUILDS`），按提示把包加入 profile 的 `pnpm-workspace.yaml` 的 `allowBuilds` 后重试即可（本插件无构建脚本，通常不需要）。
+
+### 方式二：动态插件（进程内运行，无需安装）
 
 1. 在会话中让模型执行 `cordis_define`，`code.client` 粘贴 [`src/client.js`](./src/client.js) 的**函数体**（`return { apply(ctx) {...} }` 整段）
 2. `cordis_run` 激活，在界面中允许运行
 3. 完成！界面自动应用浅色主题并开始壁纸轮播
 
-> 动态方式无需构建与 npm 发布，适合快速体验；标准方式适合长期使用。两种方式功能一致。
+> 动态方式适合快速体验（不写入 profile，重启后需重新运行）；标准方式适合长期使用。两种方式功能一致。
 
 详细步骤见 [`docs/INSTALL.md`](./docs/INSTALL.md)。
 
@@ -59,9 +74,8 @@ const AUTO_OPEN_DELAY = 900        // 激活后自动弹出音乐盒延迟（毫
 ikun-theme-skin/
 ├── package.json          # dsh.bundle 清单 + exports（./client 指向浏览器半）
 ├── cordis.patch.yml      # cordis 组合补丁（插入插件加载条目）
-├── lib/
-│   ├── index.js          # host 半（无操作加载条目）
-│   └── client.js         # 浏览器半（模块加载器 CJS 包，全部功能所在）
+├── index.js              # host 半（无操作加载条目）
+├── client.js             # 浏览器半（模块加载器包，全部功能所在）
 ├── src/client.js         # 动态插件版源码（可直接粘贴 cordis_define）
 └── docs/INSTALL.md       # 安装指南
 ```
