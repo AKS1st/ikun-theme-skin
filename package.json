@@ -1,0 +1,29 @@
+{
+  "name": "ikun-theme-skin",
+  "version": "1.0.0",
+  "description": "IKUN 主题皮肤 for DeepSeek Harness — ikun 应援主题、全屏壁纸轮播、基尼太美音乐盒、发送自动播「你干嘛~哎哟」",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "ikun",
+    "theme",
+    "skin",
+    "鸡你太美"
+  ],
+  "license": "MIT",
+  "author": "AKS1st",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AKS1st/ikun-theme-skin"
+  },
+  "files": [
+    "src",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "install:readme": "echo \"安装方式见 README.md 与 docs/INSTALL.md\""
+  }
+}
