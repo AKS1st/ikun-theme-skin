@@ -563,10 +563,6 @@ return {
       disposers.push(safe(function () { return theme.register(DAY) }))
       disposers.push(safe(function () { return theme.register(NIGHT) }))
       disposers.push(safe(function () { return theme.register(GOLD) }))
-      const pref = theme.getTheme().preference
-      if (!isIkunTheme(pref)) {
-        safe(function () { theme.setTheme('ikun-day') })
-      }
       store.activeTheme = theme.getTheme().active.id
       store.preference = theme.getTheme().preference
       disposers.push(ctx.on('theme/change', function (snap) {
@@ -582,9 +578,12 @@ return {
           applyWallpaper(WALLPAPERS[wallpaperIdx % WALLPAPERS.length])
         }, WALLPAPER_INTERVAL))
         disposers.push(timer.timeout(function () { if (!store.open) setStore({ open: true }) }, AUTO_OPEN_DELAY))
+      } else {
+        console.warn('ikun: timer service missing — wallpaper rotation and auto-open disabled')
       }
       disposers.push(slots.inject('settings.general.item', function () {
-        return slots.register({ name: 'settings.general.item', id: 'appearance', order: 10 }, function () { return React.createElement(AppearanceRow2, null) })
+        // priority -1 低于系统的 0：顶替（shadow）系统外观行而非同 priority 抛错，卸载后系统行自动恢复
+        return slots.register({ name: 'settings.general.item', id: 'appearance', order: 10, priority: -1 }, function () { return React.createElement(AppearanceRow2, null) })
       }))
       disposers.push(slots.inject('conversation.input.dock', function () {
         return slots.register({ name: 'conversation.input.dock', id: 'ikun-sendwatch', order: 30 }, function (props) { return React.createElement(SendWatcher, props) })
@@ -604,6 +603,11 @@ return {
       disposers.push(slots.inject('conversation.chat.turnTail', function () {
         return slots.register({ name: 'conversation.chat.turnTail', select: function (owner) { return { ikun: true } } }, function (props) { return React.createElement(TurnSticker, props) })
       }))
+      // 全部注册成功后再应用默认主题：避免中途失败把用户全局偏好持久化到 ikun-day 却无法回滚
+      const pref = theme.getTheme().preference
+      if (!isIkunTheme(pref)) {
+        safe(function () { theme.setTheme('ikun-day') })
+      }
       return function () {
         removeWallpaper()
         disposers.forEach(function (d) { if (d) { try { d() } catch (e) {} } })

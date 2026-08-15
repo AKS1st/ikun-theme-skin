@@ -2,7 +2,7 @@
 
 > 一位虔诚的 ikun 收集与整理 · 唱跳RAP篮球 · 整活向主题皮肤
 
-为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 制作的 **ikun 主题皮肤插件**（动态 Cordis 插件，Client 端）。集成主题、全屏壁纸、音乐盒、发送音效与坤坤彩蛋，一键把整个界面变成坤味十足的样子。
+为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 制作的 **ikun 主题皮肤插件**（标准安装为静态 bundle，也可作为动态插件运行）。集成主题、全屏壁纸、音乐盒、发送音效与坤坤彩蛋，一键把整个界面变成坤味十足的样子。
 
 ## ✨ 功能一览
 
